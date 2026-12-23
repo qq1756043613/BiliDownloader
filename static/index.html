@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>BiliDownloader · 哔哩哔哩视频音频下载器</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="26" height="26" fill="none">
+              <path d="M9 5.5L12 8.5M19 5.5L16 8.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              <rect x="4" y="8.5" width="20" height="14.5" rx="4" stroke="currentColor" stroke-width="2.2"/>
+              <circle cx="10.5" cy="15.5" r="1.5" fill="currentColor"/>
+              <circle cx="17.5" cy="15.5" r="1.5" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1>BiliDownloader</h1>
+            <span class="brand-sub">哔哩哔哩视频 &amp; 音频本地下载</span>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="authBtn" class="pill-btn auth-btn" type="button" title="登录或切换游客模式">
+            <span class="auth-dot"></span>
+            <span id="authBtnText">游客模式 · 登录</span>
+          </button>
+          <button id="lanBtn" class="icon-pill-btn" type="button" title="手机局域网扫码访问">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7" rx="1"/>
+              <rect x="14" y="3" width="7" height="7" rx="1"/>
+              <rect x="3" y="14" width="7" height="7" rx="1"/>
+              <path d="M14 14h3v3h-3zM19 14h2v2M14 19h2v2M19 19h2v2"/>
+            </svg>
+            <span class="btn-label">手机访问</span>
+          </button>
+          <button id="settingsBtn" class="icon-pill-btn" type="button" title="下载设置">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            <span class="btn-label">设置</span>
+          </button>
+          <button id="themeBtn" class="icon-only-btn" type="button" title="切换浅色/深色主题" aria-label="切换主题">
+            <span id="themeIcon">🌙</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Input Card -->
+      <section class="card parse-card">
+        <div class="input-row">
+          <div class="input-wrap">
+            <input
+              id="urlInput"
+              type="text"
+              placeholder="粘贴 B 站视频链接、BV 号或分享文案（支持 b23.tv 短链与多 P 视频）..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button id="clearInputBtn" class="input-clear-btn hidden" type="button" title="清空">×</button>
+          </div>
+          <button id="pasteBtn" class="secondary-btn" type="button">粘贴</button>
+          <button id="parseBtn" class="primary-btn" type="button">
+            <span class="btn-text">解析视频</span>
+            <span class="spinner hidden"></span>
+          </button>
+        </div>
+        <div class="input-tips">
+          <span>支持：<code>bilibili.com/video/BV...</code> · <code>b23.tv</code> 短链 · App 分享文案</span>
+          <span id="currentModeHint" class="mode-hint"></span>
+        </div>
+        <div id="parseError" class="alert-error hidden"></div>
+      </section>
+
+      <!-- Parsed Video Panel -->
+      <section id="resultCard" class="card result-card hidden">
+        <div class="video-hero">
+          <div class="cover-box">
+            <img id="videoCover" src="" alt="视频封面" referrerpolicy="no-referrer" />
+            <span id="videoDuration" class="duration-badge">--:--</span>
+          </div>
+          <div class="video-meta">
+            <h2 id="videoTitle" class="video-title"></h2>
+            <div class="meta-tags">
+              <span id="videoUploader" class="meta-chip"></span>
+              <span id="videoBvid" class="meta-chip mono"></span>
+              <span id="videoAuthBadge" class="meta-chip"></span>
+            </div>
+            <div id="guestUpgradeHint" class="guest-hint hidden">
+              当前为游客模式，可选清晰度受 B 站限制。
+              <button id="inlineLoginBtn" class="link-btn" type="button">扫码登录解锁 1080P / 4K</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode Selector -->
+        <div class="option-section">
+          <div class="section-label">下载类型</div>
+          <div class="segmented" role="tablist">
+            <button id="modeVideoBtn" class="seg-btn active" type="button" data-mode="video">
+              🎬 下载视频 (MP4)
+            </button>
+            <button id="modeAudioBtn" class="seg-btn" type="button" data-mode="audio">
+              🎵 仅下载音频 (MP3 / M4A)
+            </button>
+          </div>
+        </div>
+
+        <!-- Video Quality Selector -->
+        <div id="videoOptions" class="option-section">
+          <div class="section-label">选择视频清晰度</div>
+          <div id="videoQualityGrid" class="quality-grid"></div>
+        </div>
+
+        <!-- Audio Format & Quality Selector -->
+        <div id="audioOptions" class="option-section hidden">
+          <div class="audio-row">
+            <div class="audio-col">
+              <div class="section-label">音频格式</div>
+              <div class="format-pills">
+                <button class="format-pill active" type="button" data-audio-fmt="mp3">
+                  <strong>MP3</strong>
+                  <span>通用兼容，所有设备可播</span>
+                </button>
+                <button class="format-pill" type="button" data-audio-fmt="m4a">
+                  <strong>M4A</strong>
+                  <span>原声封装，转换极快</span>
+                </button>
+              </div>
+            </div>
+            <div class="audio-col">
+              <div class="section-label">选择音质</div>
+              <div id="audioQualityGrid" class="quality-grid compact"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Multi-Part Selector -->
+        <div id="partsSection" class="option-section hidden">
+          <div class="parts-header">
+            <div class="section-label">
+              分 P 选择 <span id="partsSummary" class="muted-count"></span>
+            </div>
+            <div class="parts-actions">
+              <input id="partsFilter" class="parts-search hidden" type="text" placeholder="搜索分 P..." />
+              <button id="selectCurrentPartBtn" class="mini-btn" type="button">仅当前 P</button>
+              <button id="selectAllPartsBtn" class="mini-btn" type="button">全选</button>
+              <button id="clearAllPartsBtn" class="mini-btn" type="button">清空</button>
+            </div>
+          </div>
+          <div id="partsList" class="parts-list"></div>
+        </div>
+
+        <div class="action-bar">
+          <div id="downloadSummary" class="download-summary"></div>
+          <button id="startDownloadBtn" class="primary-btn large" type="button">
+            开始下载
+          </button>
+        </div>
+      </section>
+
+      <!-- Queue & History -->
+      <section class="card queue-card">
+        <div class="queue-header">
+          <div class="queue-title-group">
+            <h3>下载队列与历史</h3>
+            <div class="filter-tabs">
+              <button class="filter-tab active" type="button" data-filter="all">全部 <span id="countAll">0</span></button>
+              <button class="filter-tab" type="button" data-filter="active">进行中 <span id="countActive">0</span></button>
+              <button class="filter-tab" type="button" data-filter="completed">已完成 <span id="countDone">0</span></button>
+            </div>
+          </div>
+          <div class="queue-actions">
+            <button id="openDownloadDirBtn" class="mini-btn" type="button">打开下载目录</button>
+            <button id="clearFinishedBtn" class="mini-btn" type="button">清理已完成</button>
+          </div>
+        </div>
+
+        <div id="taskList" class="task-list">
+          <div class="empty-state">
+            <div class="empty-icon">📺</div>
+            <p>还没有下载任务，在上方粘贴 B 站链接即可开始</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Auth Modal -->
+  <div id="authModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>B 站账号管理（可选登录）</h3>
+        <button class="modal-close" type="button" data-close="authModal">×</button>
+      </div>
+      <div class="modal-body">
+        <!-- Logged-in State -->
+        <div id="authLoggedInView" class="hidden">
+          <div class="user-profile-card">
+            <img id="userAvatar" class="user-avatar" src="" alt="头像" referrerpolicy="no-referrer" />
+            <div class="user-info">
+              <div class="user-name-row">
+                <strong id="userName">B站用户</strong>
+                <span id="userVipBadge" class="vip-badge hidden"></span>
+              </div>
+              <div id="userMid" class="user-mid"></div>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <strong>启用登录态下载</strong>
+              <p class="field-hint">关闭后可临时切回游客模式，无需退出账号</p>
+            </div>
+            <label class="switch">
+              <input id="useLoginToggle" type="checkbox" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="modal-footer-actions">
+            <button id="logoutBtn" class="danger-outline-btn" type="button">退出登录并清除本地 Cookie</button>
+          </div>
+        </div>
+
+        <!-- Guest / Login State -->
+        <div id="authLoginView">
+          <p class="modal-intro">
+            不登录也能正常使用游客模式下载。登录自己的 B 站账号后（凭证仅保存在本机 <code>data/cookies.txt</code>），可解锁 1080P、60帧及大会员 4K 等清晰度。
+          </p>
+          <div class="modal-tabs">
+            <button class="modal-tab active" type="button" data-auth-tab="qr">App 扫码登录</button>
+            <button class="modal-tab" type="button" data-auth-tab="cookie">手动粘贴 Cookie</button>
+          </div>
+
+          <div id="qrTabPane" class="auth-pane">
+            <div class="qr-box">
+              <img id="biliQrImg" src="" alt="B站登录二维码" class="hidden" />
+              <div id="biliQrLoading" class="qr-placeholder">正在加载二维码...</div>
+            </div>
+            <p id="biliQrStatus" class="qr-status">请打开哔哩哔哩手机 App 扫一扫</p>
+            <button id="refreshQrBtn" class="secondary-btn" type="button">刷新二维码</button>
+          </div>
+
+          <div id="cookieTabPane" class="auth-pane hidden">
+            <label class="field-label" for="cookieTextarea">粘贴 Cookie 字符串或 SESSDATA 值</label>
+            <textarea
+              id="cookieTextarea"
+              rows="4"
+              placeholder="例如：SESSDATA=xxxx; bili_jct=xxxx; DedeUserID=xxxx（也可直接粘贴 SESSDATA 的值）"
+            ></textarea>
+            <div id="cookieError" class="alert-error hidden"></div>
+            <button id="importCookieBtn" class="primary-btn" type="button">验证并保存</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAN Access Modal -->
+  <div id="lanModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal small">
+      <div class="modal-header">
+        <h3>局域网手机扫码访问</h3>
+        <button class="modal-close" type="button" data-close="lanModal">×</button>
+      </div>
+      <div class="modal-body center">
+        <p class="modal-intro">确保手机和电脑连接在同一个 Wi-Fi 下，扫码即可在手机浏览器打开并保存视频/音频到手机。</p>
+        <div class="qr-box">
+          <img id="lanQrImg" src="" alt="局域网访问二维码" />
+        </div>
+        <div class="copy-url-row">
+          <input id="lanUrlInput" type="text" readonly />
+          <button id="copyLanUrlBtn" class="secondary-btn" type="button">复制</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>下载设置</h3>
+        <button class="modal-close" type="button" data-close="settingsModal">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="field-label" for="downloadDirInput">本地保存目录</label>
+          <input id="downloadDirInput" type="text" placeholder="D:\BiliDownloader\downloads" />
+          <p class="field-hint">如果目录不存在，保存设置时会自动创建。</p>
+        </div>
+        <div class="form-group">
+          <label class="field-label" for="maxConcurrentInput">最大同时下载任务数</label>
+          <select id="maxConcurrentInput">
+            <option value="1">1 个（最稳定）</option>
+            <option value="2" selected>2 个（推荐）</option>
+            <option value="3">3 个</option>
+            <option value="4">4 个</option>
+            <option value="5">5 个</option>
+          </select>
+        </div>
+        <div id="settingsError" class="alert-error hidden"></div>
+        <div class="modal-footer-actions">
+          <button id="saveSettingsBtn" class="primary-btn" type="button">保存设置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

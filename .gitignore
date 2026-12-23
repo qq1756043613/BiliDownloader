@@ -1,0 +1,17 @@
+# === github-app-sync: user data & local config (never mix into app repo) ===
+data/
+downloads/
+
+# === github-app-sync: local runtime caches & temp files ===
+.webview2-data/
+.app-window-profile/
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.tmp
+*.log
+Thumbs.db
+.DS_Store
+desktop.ini
